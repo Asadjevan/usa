@@ -1,0 +1,2195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>United States Map Challenge — by Asad Jevan</title>
+
+<!--
+  ═══════════════════════════════════════════════════════════
+   UNITED STATES MAP CHALLENGE
+   Built by Asad Jevan · jevan.asad@gmail.com
+
+   ► To publish on GitHub Pages:
+     1. Save this file as index.html
+     2. Push to a GitHub repo
+     3. Settings → Pages → Deploy from branch
+
+   ► To update donation links:
+     Search for "buymeacoffee" and "paypal.me" below.
+  ═══════════════════════════════════════════════════════════
+-->
+
+<style>
+  /* ═══════════════════════════════════════════
+     DESIGN TOKENS
+     ═══════════════════════════════════════════ */
+  :root{
+    --bg:        #f5f0e6;
+    --surface:   #fffcf7;
+    --surface-2: #faf6ed;
+    --ink:       #1a1a1a;
+    --ink-2:     #4a4a4a;
+    --ink-3:     #8b857a;
+    --border:    #e5dfd0;
+    --border-2:  #d6cdb9;
+    --green:     #4d7c5c;
+    --green-bg:  #dfe9dc;
+    --red:       #a84747;
+    --red-bg:    #f0dada;
+    --gold:      #a8873f;
+    --gold-bg:   #f2e8cc;
+    --sage:      #c8d8c0;
+
+    --serif: 'Iowan Old Style','Palatino Linotype','Book Antiqua',Palatino,Georgia,serif;
+    --sans: -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;
+
+    --r-sm: 8px;
+    --r:    12px;
+    --r-lg: 18px;
+  }
+
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%;margin:0}
+  body{
+    font-family: var(--sans);
+    background: var(--bg);
+    color: var(--ink);
+    font-size: 15px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    min-height: 100vh;
+  }
+  button, input, a{font-family: inherit}
+
+  /* ═══════════════════════════════════════════
+     APP LAYOUT
+     ═══════════════════════════════════════════ */
+  .app{
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 0 24px 40px;
+  }
+
+  /* ═══════════════════════════════════════════
+     HEADER
+     ═══════════════════════════════════════════ */
+  .site-header{
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 24px;
+    flex-wrap: wrap;
+    padding: 32px 0 22px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 28px;
+  }
+  .brand h1{
+    font-family: var(--serif);
+    font-size: clamp(1.5rem, 3.2vw, 2rem);
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    line-height: 1.15;
+    margin: 0 0 6px;
+    color: var(--ink);
+  }
+  .tagline{
+    margin: 0;
+    color: var(--ink-3);
+    font-size: 0.88rem;
+    letter-spacing: 0.01em;
+  }
+  .header-nav{
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+  .nav-btn{
+    font-size: 0.8rem;
+    font-weight: 500;
+    letter-spacing: 0.01em;
+    padding: 9px 14px;
+    border: 1px solid var(--border-2);
+    background: var(--surface);
+    border-radius: var(--r-sm);
+    color: var(--ink);
+    cursor: pointer;
+    transition: all .15s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+  }
+  .nav-btn:hover{
+    background: var(--ink);
+    color: var(--surface);
+    border-color: var(--ink);
+  }
+  .nav-btn.support{
+    color: var(--red);
+    border-color: #e8d0d0;
+  }
+  .nav-btn.support .heart{
+    color: var(--red);
+    font-size: 0.85rem;
+    transition: color .15s;
+  }
+  .nav-btn.support:hover{
+    background: var(--red);
+    border-color: var(--red);
+    color: var(--surface);
+  }
+  .nav-btn.support:hover .heart{ color: #ffdede; }
+
+  /* ═══════════════════════════════════════════
+     HUD
+     ═══════════════════════════════════════════ */
+  .hud{
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--r);
+    overflow: hidden;
+    margin-bottom: 18px;
+  }
+  .stat{
+    padding: 14px 8px;
+    text-align: center;
+    border-right: 1px solid var(--border);
+  }
+  .stat:last-child{ border-right: none; }
+  .stat .label{
+    display: block;
+    font-size: 0.6rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+    margin-bottom: 5px;
+    font-weight: 600;
+  }
+  .stat .val{
+    display: block;
+    font-family: var(--serif);
+    font-size: 1.3rem;
+    font-weight: 600;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+    transition: transform .18s ease, color .18s ease;
+  }
+  .val.bump{ transform: scale(1.2); color: var(--green); }
+  .val.hurt{ transform: scale(1.15); color: var(--red); }
+
+  #lives{ letter-spacing: 1px; color: var(--red); font-family: var(--sans); font-size: 1.05rem; }
+  #combo.c1{ color: var(--ink-2); }
+  #combo.c2{ color: var(--gold); }
+  #combo.c3{ color: #b8743a; }
+  #combo.c4{ color: var(--red); }
+  #hints{ color: var(--gold); }
+
+  /* ═══════════════════════════════════════════
+     PROMPT
+     ═══════════════════════════════════════════ */
+  .prompt{
+    text-align: center;
+    padding: 22px 20px 18px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--r);
+    margin-bottom: 18px;
+  }
+  .prompt-label{
+    font-size: 0.68rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+    font-weight: 600;
+    margin-bottom: 8px;
+  }
+  .prompt-name{
+    font-family: var(--serif);
+    font-size: clamp(1.6rem, 4.2vw, 2.15rem);
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    color: var(--ink);
+    margin: 0 0 14px;
+    line-height: 1.15;
+  }
+  .prompt-name.pop{ animation: namePop .38s cubic-bezier(.2,1.4,.4,1); }
+  @keyframes namePop{
+    from{ opacity: 0; transform: translateY(6px); }
+    to  { opacity: 1; transform: translateY(0); }
+  }
+  .timerbar{
+    height: 3px;
+    background: var(--border);
+    border-radius: 99px;
+    overflow: hidden;
+  }
+  .timerfill{
+    height: 100%;
+    width: 0%;
+    background: var(--ink);
+    border-radius: 99px;
+    transition: width .07s linear, background .3s ease;
+  }
+
+  /* ═══════════════════════════════════════════
+     MAP
+     ═══════════════════════════════════════════ */
+  .map-panel{
+    position: relative;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--r-lg);
+    padding: 10px;
+    overflow: hidden;
+    touch-action: none;
+    box-shadow: 0 1px 3px rgba(26,26,26,0.03);
+  }
+  svg#map{
+    width: 100%;
+    height: auto;
+    display: block;
+    border-radius: 12px;
+    cursor: grab;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  svg#map:active{ cursor: grabbing; }
+  svg#map.study{ cursor: pointer; }
+
+  /* ---- state shapes ---- */
+  .state path{
+    fill: #ebe3d1;
+    stroke: #1a1a1a;
+    stroke-width: 0.85;
+    stroke-linejoin: round;
+    cursor: pointer;
+    transition: fill .16s ease;
+  }
+  .state:hover path{ fill: #dfd3b8; }
+
+  .state.found path{ fill: var(--sage); cursor: default; }
+  .state.found:hover path{ fill: var(--sage); }
+
+  .state.tiny path{
+    fill: #e0d5b8;
+    stroke: #3a3a3a;
+    stroke-width: 0.95;
+  }
+  .state.tiny:hover path{ fill: #d2c5a2; }
+
+  .state.correct path{ animation: flashCorrect .65s ease; }
+  @keyframes flashCorrect{
+    from{ fill: #a3cc9a; }
+    to  { fill: var(--sage); }
+  }
+
+  .state.wrong path{
+    fill: #d8b4b4 !important;
+    animation: shakePath .42s ease;
+  }
+  .state.wrong:hover path{ fill: #d8b4b4 !important; }
+  @keyframes shakePath{
+    0%,100%{ transform: translateX(0); }
+    20%{ transform: translateX(-2px); }
+    40%{ transform: translateX(2.5px); }
+    60%{ transform: translateX(-2.5px); }
+    80%{ transform: translateX(2px); }
+  }
+
+  .state.hint path{
+    fill: #e6d3a3 !important;
+    animation: hintPulse .75s ease-in-out 2;
+  }
+  .state.hint:hover path{ fill: #e6d3a3 !important; }
+  @keyframes hintPulse{
+    0%,100%{ filter: drop-shadow(0 0 0 rgba(168,135,63,0)); }
+    50%    { filter: drop-shadow(0 0 10px rgba(168,135,63,0.55)); }
+  }
+
+  .state.dim path{
+    fill: #f5f1e6 !important;
+    opacity: .35;
+    cursor: not-allowed;
+  }
+  .state.dim:hover path{ fill: #f5f1e6 !important; filter: none; }
+  .state.dim{ pointer-events: none; }
+
+  .state.skipped path{ fill: #d4c4a0; cursor: default; }
+  .state.skipped:hover path{ fill: #d4c4a0; }
+
+  .state.hit-hover:not(.found):not(.skipped):not(.dim) path{
+    fill: #dfd3b8;
+  }
+
+  /* invisible click zones for tiny states */
+  .hit-circle{
+    fill: transparent;
+    pointer-events: all;
+    cursor: pointer;
+  }
+  .hit-circle.dim{ pointer-events: none; }
+
+  /* ---- labels ---- */
+  .state-label{
+    font-family: var(--sans);
+    font-weight: 600;
+    text-anchor: middle;
+    dominant-baseline: middle;
+    pointer-events: none;
+    paint-order: stroke;
+    stroke: rgba(255,252,247,0.88);
+    stroke-width: 2px;
+    stroke-linejoin: round;
+    transition: fill .2s ease, opacity .2s ease;
+  }
+  .state .abbr{ fill: #1a1a1a; opacity: .85; }
+  .state .fullname{ fill: #1a1a1a; opacity: 0; }
+
+  .state.found.has-fullname .abbr{ opacity: 0; }
+  .state.found .fullname{ opacity: 1; fill: #2e5a3a; }
+  .state.found:not(.has-fullname) .abbr{ opacity: 1; fill: #2e5a3a; }
+
+  .state.reveal.has-fullname .abbr{ opacity: 0; }
+  .state.reveal .fullname{ opacity: 1; fill: #7a5e1e; }
+  .state.reveal:not(.has-fullname) .abbr{ opacity: 1; fill: #7a5e1e; }
+
+  .state.skipped .abbr{ opacity: .9; fill: #7a5e1e; }
+
+  #map.study .state .abbr{ opacity: 0; }
+  #map.study .state .fullname{ opacity: 1; fill: #1a1a1a; }
+  #map.study .state:not(.has-fullname) .abbr{ opacity: .9; fill: #1a1a1a; }
+  #map.study .state.found .fullname{ opacity: 1; fill: #2e5a3a; }
+
+  /* ---- zoom controls ---- */
+  .zoom-controls{
+    position: absolute;
+    top: 18px;
+    right: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    z-index: 10;
+  }
+  .zoom-btn{
+    width: 32px;
+    height: 32px;
+    background: var(--surface);
+    border: 1px solid var(--border-2);
+    border-radius: var(--r-sm);
+    color: var(--ink);
+    font-size: 1rem;
+    font-weight: 500;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all .15s ease;
+    line-height: 1;
+  }
+  .zoom-btn:hover{
+    background: var(--ink);
+    color: var(--surface);
+    border-color: var(--ink);
+  }
+  .zoom-btn:active{ transform: scale(.94); }
+
+  /* ═══════════════════════════════════════════
+     HINT BAR
+     ═══════════════════════════════════════════ */
+  .hint-bar{
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-top: 14px;
+  }
+  .hint-btn{
+    font-size: 0.78rem;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+    padding: 8px 16px;
+    border-radius: var(--r-sm);
+    background: var(--gold-bg);
+    border: 1px solid #ddcda0;
+    color: #7a5e1e;
+    cursor: pointer;
+    transition: all .15s ease;
+  }
+  .hint-btn:hover:not(:disabled){
+    background: #ead9a3;
+    border-color: #c4a86a;
+  }
+  .hint-btn:disabled{ opacity: .35; cursor: not-allowed; }
+
+  /* ═══════════════════════════════════════════
+     INFO BAR
+     ═══════════════════════════════════════════ */
+  .info-bar{
+    margin-top: 14px;
+    padding: 14px 18px;
+    border-radius: var(--r);
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--ink-2);
+    font-size: 0.85rem;
+    text-align: center;
+    min-height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all .25s ease;
+    line-height: 1.45;
+  }
+  .info-bar b{ color: var(--ink); font-weight: 600; }
+  .info-bar.good{
+    background: var(--green-bg);
+    border-color: #b8cdb4;
+    color: #2e5a3a;
+  }
+  .info-bar.good b{ color: #1e4028; }
+  .info-bar.bad{
+    background: var(--red-bg);
+    border-color: #d8b4b4;
+    color: #8a2e2e;
+  }
+  .info-bar.bad b{ color: #6a1e1e; }
+
+  /* ═══════════════════════════════════════════
+     BUTTONS
+     ═══════════════════════════════════════════ */
+  .controls{
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-top: 18px;
+  }
+  .btn{
+    font-size: 0.84rem;
+    font-weight: 500;
+    letter-spacing: 0.01em;
+    padding: 11px 22px;
+    border-radius: var(--r-sm);
+    border: 1px solid var(--border-2);
+    background: var(--surface);
+    color: var(--ink);
+    cursor: pointer;
+    transition: all .15s ease;
+  }
+  .btn:hover{
+    background: var(--ink);
+    color: var(--surface);
+    border-color: var(--ink);
+  }
+  .btn.primary{
+    background: var(--ink);
+    color: var(--surface);
+    border-color: var(--ink);
+  }
+  .btn.primary:hover{ background: #333; border-color: #333; }
+  .btn.active{
+    background: var(--ink);
+    color: var(--surface);
+    border-color: var(--ink);
+  }
+
+  /* ═══════════════════════════════════════════
+     FLOAT SCORE
+     ═══════════════════════════════════════════ */
+  .floater{
+    position: fixed;
+    transform: translate(-50%, -50%);
+    font-family: var(--serif);
+    font-weight: 600;
+    font-size: 1.15rem;
+    color: var(--green);
+    text-shadow: 0 1px 3px rgba(255,252,247,0.9);
+    pointer-events: none;
+    z-index: 900;
+    animation: floatUp .95s ease-out forwards;
+  }
+  @keyframes floatUp{
+    0%  { opacity: 0; transform: translate(-50%,-50%) scale(.6); }
+    25% { opacity: 1; transform: translate(-50%,-90%) scale(1.1); }
+    100%{ opacity: 0; transform: translate(-50%,-230%) scale(.95); }
+  }
+
+  /* ═══════════════════════════════════════════
+     MODALS
+     ═══════════════════════════════════════════ */
+  .overlay{
+    position: fixed;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(26,26,26,0.35);
+    backdrop-filter: blur(3px);
+    -webkit-backdrop-filter: blur(3px);
+    z-index: 1000;
+    padding: 20px;
+    opacity: 1;
+    transition: opacity .25s ease;
+  }
+  .overlay.hidden{ opacity: 0; pointer-events: none; }
+
+  .modal{
+    width: 100%;
+    max-width: 440px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--r-lg);
+    padding: 30px 28px 26px;
+    box-shadow: 0 20px 60px rgba(26,26,26,0.15);
+    transform: translateY(0) scale(1);
+    transition: transform .3s cubic-bezier(.2,1.4,.4,1);
+    max-height: 90vh;
+    overflow-y: auto;
+    text-align: center;
+  }
+  .overlay.hidden .modal{ transform: translateY(16px) scale(.96); }
+
+  .modal h2{
+    font-family: var(--serif);
+    font-size: 1.5rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    color: var(--ink);
+    margin: 0 0 8px;
+  }
+  .modal p{
+    color: var(--ink-3);
+    font-size: 0.86rem;
+    margin: 0 0 18px;
+    line-height: 1.5;
+  }
+
+  /* game over modal */
+  .ov-emoji{
+    font-size: 2.6rem;
+    line-height: 1;
+    margin-bottom: 10px;
+  }
+  .new-best{
+    display: inline-block;
+    padding: 4px 12px;
+    background: var(--ink);
+    color: var(--surface);
+    font-size: 0.65rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    border-radius: 99px;
+    margin: 0 4px 12px;
+    font-weight: 600;
+  }
+  .ovstats{
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1px;
+    background: var(--border);
+    border: 1px solid var(--border);
+    border-radius: var(--r);
+    overflow: hidden;
+    margin: 20px 0 22px;
+  }
+  .ovstat{ background: var(--surface); padding: 14px 6px; text-align: center; }
+  .ovstat b{
+    display: block;
+    font-family: var(--serif);
+    font-size: 1.35rem;
+    font-weight: 600;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+  }
+  .ovstat span{
+    display: block;
+    font-size: 0.58rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+    margin-top: 4px;
+    font-weight: 600;
+  }
+
+  /* settings modal */
+  .settings-modal{ text-align: left; }
+  .settings-modal h2{ text-align: center; margin-bottom: 20px; }
+  .setting-group{ margin-bottom: 18px; }
+  .setting-label{
+    display: block;
+    font-size: 0.62rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+    margin-bottom: 8px;
+    font-weight: 600;
+  }
+  .segmented{
+    display: flex;
+    border: 1px solid var(--border-2);
+    border-radius: var(--r-sm);
+    overflow: hidden;
+    background: var(--surface);
+  }
+  .segmented button{
+    flex: 1;
+    padding: 9px 8px;
+    border: none;
+    background: transparent;
+    font-size: 0.76rem;
+    font-weight: 500;
+    color: var(--ink-2);
+    cursor: pointer;
+    border-right: 1px solid var(--border);
+    transition: all .15s ease;
+  }
+  .segmented button:last-child{ border-right: none; }
+  .segmented button.active{ background: var(--ink); color: var(--surface); }
+  .segmented button:hover:not(.active){ background: var(--surface-2); }
+
+  .toggle-row{
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 11px 0;
+    border-bottom: 1px solid var(--border);
+    cursor: pointer;
+    font-size: 0.85rem;
+    color: var(--ink-2);
+    gap: 12px;
+  }
+  .toggle-row:last-child{ border-bottom: none; }
+  .toggle-row input{
+    appearance: none;
+    -webkit-appearance: none;
+    width: 38px;
+    height: 22px;
+    background: var(--border-2);
+    border-radius: 99px;
+    position: relative;
+    cursor: pointer;
+    transition: background .2s ease;
+    border: none;
+    flex-shrink: 0;
+    margin: 0;
+  }
+  .toggle-row input:checked{ background: var(--ink); }
+  .toggle-row input::after{
+    content: '';
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: var(--surface);
+    transition: transform .2s ease;
+  }
+  .toggle-row input:checked::after{ transform: translateX(16px); }
+
+  .modal-actions{
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+    margin-top: 20px;
+    flex-wrap: wrap;
+  }
+
+  /* stats modal */
+  .stats-modal h2{ margin-bottom: 20px; }
+  .stats-grid{
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1px;
+    background: var(--border);
+    border: 1px solid var(--border);
+    border-radius: var(--r);
+    overflow: hidden;
+    margin-bottom: 20px;
+    text-align: center;
+  }
+  .stat-box{ background: var(--surface); padding: 14px 8px; }
+  .stat-box b{
+    display: block;
+    font-family: var(--serif);
+    font-size: 1.15rem;
+    font-weight: 600;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+  }
+  .stat-box span{
+    display: block;
+    font-size: 0.56rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+    margin-top: 4px;
+    font-weight: 600;
+  }
+
+  /* donate modal */
+  .donate-modal .donate-icon{
+    font-size: 2.2rem;
+    color: var(--red);
+    line-height: 1;
+    margin-bottom: 14px;
+    display: inline-block;
+  }
+  .donate-text{
+    color: var(--ink-2) !important;
+    font-size: 0.9rem !important;
+    line-height: 1.55 !important;
+    margin: 0 0 22px !important;
+  }
+  .donate-actions{
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+  }
+  .donate-actions .btn{ text-decoration: none; }
+  .donate-credit{
+    font-size: 0.78rem !important;
+    color: var(--ink-3) !important;
+    margin: 0 0 16px !important;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+  }
+  .donate-credit a{
+    color: var(--ink-2);
+    text-decoration: none;
+    border-bottom: 1px dotted var(--ink-3);
+  }
+  .donate-credit a:hover{ color: var(--ink); border-bottom-color: var(--ink); }
+
+  /* ═══════════════════════════════════════════
+     FOOTER
+     ═══════════════════════════════════════════ */
+  .site-footer{
+    margin-top: 44px;
+    padding: 26px 0 12px;
+    border-top: 1px solid var(--border);
+    text-align: center;
+    color: var(--ink-3);
+    font-size: 0.82rem;
+    line-height: 1.6;
+  }
+  .site-footer .signature{
+    font-family: var(--serif);
+    font-style: italic;
+    font-size: 1rem;
+    color: var(--ink-2);
+    margin: 0 0 6px;
+    letter-spacing: 0.01em;
+  }
+  .site-footer .signature strong{
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .site-footer a{
+    color: var(--ink-2);
+    text-decoration: none;
+    border-bottom: 1px dotted var(--ink-3);
+    transition: all .15s ease;
+  }
+  .site-footer a:hover{ color: var(--ink); border-bottom-color: var(--ink); }
+  .footer-donate{
+    margin-top: 12px;
+    background: none;
+    border: none;
+    color: var(--red);
+    font-size: 0.82rem;
+    cursor: pointer;
+    padding: 4px 8px;
+    transition: all .15s ease;
+    font-family: inherit;
+  }
+  .footer-donate:hover{ color: #8a2e2e; }
+
+  /* ═══════════════════════════════════════════
+     FX CANVAS
+     ═══════════════════════════════════════════ */
+  #fx{
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 1100;
+  }
+
+  /* ═══════════════════════════════════════════
+     RESPONSIVE
+     ═══════════════════════════════════════════ */
+  @media (max-width: 720px){
+    .app{ padding: 0 16px 32px; }
+    .site-header{ padding: 24px 0 18px; margin-bottom: 20px; }
+    .hud{ grid-template-columns: repeat(3, 1fr); }
+    .stat:nth-child(3){ border-right: none; }
+    .stat:nth-child(-n+3){ border-bottom: 1px solid var(--border); }
+    .zoom-controls{ top: 12px; right: 12px; }
+    .zoom-btn{ width: 28px; height: 28px; font-size: 0.9rem; }
+  }
+  @media (max-width: 480px){
+    .hud{ grid-template-columns: repeat(3, 1fr); }
+    .header-nav{ width: 100%; justify-content: flex-start; }
+    .nav-btn{ font-size: 0.76rem; padding: 8px 11px; }
+    .btn{ padding: 10px 16px; font-size: 0.8rem; }
+    .prompt{ padding: 18px 14px 14px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="app">
+
+  <!-- ═══════════ HEADER ═══════════ -->
+  <header class="site-header">
+    <div class="brand">
+      <h1>United States Map Challenge</h1>
+      <p class="tagline">Learn the map, one state at a time.</p>
+    </div>
+    <nav class="header-nav">
+      <button class="nav-btn support" id="donateBtn">
+        <span class="heart">♥</span> Support
+      </button>
+      <button class="nav-btn" id="statsBtn">Stats</button>
+      <button class="nav-btn" id="settingsBtn">Settings</button>
+    </nav>
+  </header>
+
+  <!-- ═══════════ MAIN ═══════════ -->
+  <main>
+
+    <!-- HUD -->
+    <div class="hud">
+      <div class="stat"><span class="label">Score</span><span class="val" id="score">0</span></div>
+      <div class="stat"><span class="label">Streak</span><span class="val" id="streak">0</span></div>
+      <div class="stat"><span class="label">Combo</span><span class="val c1" id="combo">×1</span></div>
+      <div class="stat"><span class="label">Found</span><span class="val" id="found">0/50</span></div>
+      <div class="stat"><span class="label">Lives</span><span class="val" id="lives">♥♥♥♥♥</span></div>
+      <div class="stat"><span class="label">Hints</span><span class="val" id="hints">3</span></div>
+    </div>
+
+    <!-- Prompt -->
+    <div class="prompt">
+      <div class="prompt-label" id="promptLabel">Get Ready</div>
+      <div class="prompt-name" id="promptName">Press Start Game</div>
+      <div class="timerbar"><div class="timerfill" id="timerfill"></div></div>
+    </div>
+
+    <!-- Map -->
+    <div class="map-panel">
+      <svg id="map" viewBox="0 0 1000 700" preserveAspectRatio="xMidYMid meet"
+           role="img" aria-label="Map of the United States">
+        <g id="viewport">
+          <g id="stateLayer"></g>
+          <g id="hitLayer"></g>
+        </g>
+      </svg>
+      <div class="zoom-controls">
+        <button class="zoom-btn" id="zoomIn" title="Zoom in (+)">+</button>
+        <button class="zoom-btn" id="zoomOut" title="Zoom out (−)">−</button>
+        <button class="zoom-btn" id="zoomReset" title="Reset view (0)">⟲</button>
+      </div>
+    </div>
+
+    <!-- Hints -->
+    <div class="hint-bar">
+      <button class="hint-btn" id="hint5050" disabled>50 / 50</button>
+      <button class="hint-btn" id="hintSkip" disabled>Skip</button>
+      <button class="hint-btn" id="hintReveal" disabled>Reveal</button>
+    </div>
+
+    <!-- Info -->
+    <div class="info-bar" id="infoBar">
+      Click any state to see its name and capital.
+    </div>
+
+    <!-- Controls -->
+    <div class="controls">
+      <button class="btn primary" id="startBtn">Start Game</button>
+      <button class="btn" id="studyBtn">Study Mode: Off</button>
+    </div>
+
+  </main>
+
+  <!-- ═══════════ FOOTER ═══════════ -->
+  <footer class="site-footer">
+    <p class="signature">Built by <strong>Asad Jevan</strong></p>
+    <p>
+      <a href="mailto:jevan.asad@gmail.com">jevan.asad@gmail.com</a>
+    </p>
+    <button class="footer-donate" id="footerDonate">♥ Support this project</button>
+  </footer>
+
+</div>
+
+<!-- ═══════════ GAME OVER MODAL ═══════════ -->
+<div class="overlay hidden" id="overlay">
+  <div class="modal">
+    <div class="ov-emoji" id="ovEmoji">🎉</div>
+    <h2 id="ovTitle">Well done</h2>
+    <div id="ovBest"></div>
+    <p id="ovSub">You know your states.</p>
+    <div class="ovstats">
+      <div class="ovstat"><b id="ovScore">0</b><span>Score</span></div>
+      <div class="ovstat"><b id="ovFound">0</b><span>Correct</span></div>
+      <div class="ovstat"><b id="ovAcc">0%</b><span>Accuracy</span></div>
+    </div>
+    <button class="btn primary" id="ovBtn">Play Again</button>
+  </div>
+</div>
+
+<!-- ═══════════ SETTINGS MODAL ═══════════ -->
+<div class="overlay hidden" id="settingsOverlay">
+  <div class="modal settings-modal">
+    <h2>Settings</h2>
+
+    <div class="setting-group">
+      <label class="setting-label">Difficulty</label>
+      <div class="segmented" id="difficultyGroup">
+        <button data-val="easy">Easy</button>
+        <button data-val="medium">Medium</button>
+        <button data-val="hard">Hard</button>
+      </div>
+      <p style="font-size:.72rem;color:var(--ink-3);margin:8px 0 0;text-align:left">
+        Easy gives 7 lives and more time · Medium 5 · Hard 3.
+      </p>
+    </div>
+
+    <div class="setting-group">
+      <label class="setting-label">Question mode</label>
+      <div class="segmented" id="modeGroup">
+        <button data-val="state">State name</button>
+        <button data-val="capital">Capital city</button>
+        <button data-val="mixed">Mixed</button>
+      </div>
+    </div>
+
+    <div class="setting-group">
+      <label class="toggle-row">
+        <span>Show abbreviations on map</span>
+        <input type="checkbox" id="setShowAbbr">
+      </label>
+      <label class="toggle-row">
+        <span>Sound effects</span>
+        <input type="checkbox" id="setSound">
+      </label>
+      <label class="toggle-row">
+        <span>Enable hints</span>
+        <input type="checkbox" id="setHints">
+      </label>
+    </div>
+
+    <div class="modal-actions">
+      <button class="btn" id="resetStatsBtn">Reset stats</button>
+      <button class="btn primary" id="closeSettings">Done</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ STATS MODAL ═══════════ -->
+<div class="overlay hidden" id="statsOverlay">
+  <div class="modal stats-modal">
+    <h2>Your stats</h2>
+    <div class="stats-grid">
+      <div class="stat-box"><b id="stGames">0</b><span>Games played</span></div>
+      <div class="stat-box"><b id="stBest">0</b><span>Best score</span></div>
+      <div class="stat-box"><b id="stStreak">0</b><span>Best streak</span></div>
+      <div class="stat-box"><b id="stCorrect">0</b><span>Correct</span></div>
+      <div class="stat-box"><b id="stAttempts">0</b><span>Attempts</span></div>
+      <div class="stat-box"><b id="stAcc">0%</b><span>Accuracy</span></div>
+      <div class="stat-box"><b id="stMastered">0/50</b><span>States mastered</span></div>
+      <div class="stat-box"><b id="stTime">0m</b><span>Time played</span></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn" id="resetStatsBtn2">Reset stats</button>
+      <button class="btn primary" id="closeStats">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ DONATE MODAL ═══════════ -->
+<div class="overlay hidden" id="donateOverlay">
+  <div class="modal donate-modal">
+    <div class="donate-icon">♥</div>
+    <h2>Support this project</h2>
+    <p class="donate-text">
+      If this game helped you learn the US map, consider buying me a coffee.
+      Small projects like this live on your generosity.
+    </p>
+
+    <!-- ▲ REPLACE the two URLs below with your own donation links -->
+    <div class="donate-actions">
+      <a class="btn primary" href="https://buymeacoffee.com/asadjevan"
+         target="_blank" rel="noopener noreferrer">☕ Buy me a coffee</a>
+      <a class="btn" href="https://paypal.me/asadjevan"
+         target="_blank" rel="noopener noreferrer">PayPal</a>
+    </div>
+
+    <p class="donate-credit">
+      Built by <strong>Asad Jevan</strong> ·
+      <a href="mailto:jevan.asad@gmail.com">jevan.asad@gmail.com</a>
+    </p>
+    <button class="btn" id="closeDonate">Close</button>
+  </div>
+</div>
+
+<canvas id="fx"></canvas>
+
+<script>
+(() => {
+"use strict";
+
+/* ═══════════════════════════════════════════════════════════
+   1. STATE DATA — simplified real lon/lat outlines
+   ═══════════════════════════════════════════════════════════ */
+const STATES = [
+{id:"AL",name:"Alabama",cap:"Montgomery",rings:[[[-88.4,35],[-85.6,35],[-85.0,32],[-85.0,31],[-87.6,31],[-88.0,30.7],[-88.4,30.3]]]},
+{id:"AK",name:"Alaska",cap:"Juneau",inset:"ak",rings:[[[-141,69.6],[-145,70],[-152,70.8],[-156,71.3],[-161,70.6],[-166,68.9],[-164,67],[-168,65.7],[-166,64.5],[-161,64],[-158,63],[-154,62],[-152,60],[-151,59.5],[-148,60.8],[-145,60.3],[-140,59.9],[-137,58.4],[-135,59.5],[-130,55],[-131,54.6],[-133,56],[-136,57.5],[-138,59],[-141,60],[-141,61.5],[-141,63],[-141,65]]]},
+{id:"AZ",name:"Arizona",cap:"Phoenix",rings:[[[-114.04,37],[-109.05,37],[-109.05,31.33],[-111.07,31.33],[-114.8,32.5],[-114.72,32.72],[-114.6,33.5],[-114.5,34.3],[-114.6,34.9],[-114.6,36.2]]]},
+{id:"AR",name:"Arkansas",cap:"Little Rock",rings:[[[-94.43,36.5],[-89.7,36.5],[-90,35.5],[-90.3,35],[-91,33],[-94.04,33],[-94.04,35.4],[-94.43,35.4]]]},
+{id:"CA",name:"California",cap:"Sacramento",rings:[[[-124.4,42],[-120,42],[-120,39],[-114.63,35],[-114.6,34.9],[-114.5,34.3],[-114.6,33.5],[-114.72,32.72],[-117.13,32.53],[-117.4,33.1],[-118.4,33.8],[-119.5,34.4],[-120.5,34.5],[-121.7,36],[-122.4,37.2],[-122.5,37.8],[-123,38.3],[-123.7,39.3],[-124.4,40.4],[-124.2,41]]]},
+{id:"CO",name:"Colorado",cap:"Denver",rings:[[[-109.05,41],[-102.05,41],[-102.05,37],[-109.05,37]]]},
+{id:"CT",name:"Connecticut",cap:"Hartford",rings:[[[-73.7,41],[-73.5,42.05],[-71.8,42],[-71.8,41.4],[-72,41.3],[-73,41.2]]]},
+{id:"DE",name:"Delaware",cap:"Dover",rings:[[[-75.79,39.72],[-75.4,39.72],[-75.4,38.45],[-75.05,38.45],[-75.05,38],[-75.3,38.3],[-75.6,38.6],[-75.79,39]]]},
+{id:"FL",name:"Florida",cap:"Tallahassee",rings:[[[-87.6,31],[-85,31],[-85,30.7],[-84,30.7],[-83.5,30.2],[-83,30.4],[-82,30.5],[-81.9,30.6],[-81.4,30.7],[-81.5,29.8],[-81,29],[-80.5,28.5],[-80,26.8],[-80.2,25.8],[-80.5,25.2],[-81,25.1],[-81.4,25.8],[-81.8,26.3],[-82,27],[-82.5,27.5],[-82.7,28],[-82.8,28.5],[-83,29],[-83.5,29.5],[-84,30],[-84.5,29.8],[-85,29.7],[-85.4,29.7],[-85.7,30.2],[-86.5,30.4],[-87.2,30.4]]]},
+{id:"GA",name:"Georgia",cap:"Atlanta",rings:[[[-85.6,35],[-83.1,34.9],[-83.1,34.1],[-82.5,33.6],[-82,33],[-81.3,32.2],[-81,32],[-81.2,31.4],[-81.4,30.8],[-81.9,30.6],[-82.5,30.5],[-83,30.4],[-83.5,30.2],[-84,30.7],[-84.5,30.9],[-85,31],[-85,32]]]},
+{id:"HI",name:"Hawaii",cap:"Honolulu",inset:"hi",rings:[
+  [[-155.9,19.1],[-155.8,19.9],[-155.0,20.2],[-154.8,19.5],[-155.2,18.9]],
+  [[-156.6,20.9],[-156.0,20.9],[-155.9,20.6],[-156.3,20.6],[-156.7,20.7]],
+  [[-158.2,21.7],[-157.7,21.7],[-157.6,21.3],[-158.1,21.3]],
+  [[-159.8,22.2],[-159.3,22.2],[-159.3,21.9],[-159.8,21.9]],
+  [[-157.3,21.2],[-156.7,21.2],[-156.9,21.05],[-157.3,21.05]]
+]},
+{id:"ID",name:"Idaho",cap:"Boise",rings:[[[-117.04,49],[-116.05,49],[-116.05,48],[-115.6,47.6],[-114.8,46.9],[-114,46.2],[-113.2,45.5],[-112.3,44.9],[-111.5,44.5],[-111.05,44.5],[-111.05,42],[-117.03,42],[-117.03,44],[-116.8,44.5],[-116.9,45.5],[-117.04,46]]]},
+{id:"IL",name:"Illinois",cap:"Springfield",rings:[[[-90.64,42.5],[-87.02,42.5],[-87.5,41.7],[-87.5,39],[-87.6,38.5],[-88,38.1],[-88.5,37.9],[-89.15,36.97],[-89.5,37],[-90,37.5],[-90.2,38],[-90.6,38.5],[-91,39],[-91.4,40],[-91,40.5],[-90.2,41.5],[-90.6,42]]]},
+{id:"IN",name:"Indiana",cap:"Indianapolis",rings:[[[-87.6,41.76],[-84.8,41.76],[-84.8,38.8],[-85,38.6],[-85.4,38.7],[-86,38],[-86.5,37.9],[-87.5,37.9],[-88,38.1],[-87.9,38.7],[-87.6,39.5],[-87.5,40.5],[-87.6,41.3]]]},
+{id:"IA",name:"Iowa",cap:"Des Moines",rings:[[[-96.45,43.5],[-91.2,43.5],[-91.05,42.5],[-90.4,41.9],[-90.15,41.5],[-91,40.9],[-91.4,40.4],[-91.7,40.6],[-95.77,40.58],[-95.9,41],[-96,41.5],[-96.45,42.5]]]},
+{id:"KS",name:"Kansas",cap:"Topeka",rings:[[[-102.05,40],[-95.3,40],[-94.6,39.1],[-94.62,37],[-102.05,37]]]},
+{id:"KY",name:"Kentucky",cap:"Frankfort",rings:[[[-89.5,36.5],[-89.15,36.97],[-88.5,37.5],[-88,37.8],[-87,37.9],[-86.5,38.05],[-85.8,38.3],[-85.5,38.7],[-84.8,39.1],[-84.3,39.05],[-83.5,38.7],[-82.6,38.4],[-82,37.8],[-82.5,37.4],[-83,37],[-83.7,36.6]]]},
+{id:"LA",name:"Louisiana",cap:"Baton Rouge",rings:[[[-94.04,33],[-91,33],[-91.2,32],[-91.5,31.3],[-91.6,31],[-89.7,31],[-89.6,30.2],[-89,29.2],[-89.5,28.9],[-90.5,29.1],[-91.5,29.5],[-92.5,29.6],[-93.8,29.7],[-93.9,30.5],[-94.04,31]]]},
+{id:"ME",name:"Maine",cap:"Augusta",rings:[[[-71,45.3],[-70,45.9],[-69.2,45.9],[-68.2,45.6],[-67.8,45.2],[-67.4,45.1],[-67,44.8],[-67.5,44.5],[-68.5,44.3],[-69.5,43.9],[-70,43.8],[-70.6,43.1],[-70.8,42.9],[-71,44.5]]]},
+{id:"MD",name:"Maryland",cap:"Annapolis",rings:[[[-79.48,39.72],[-75.79,39.72],[-75.4,39.6],[-75.1,39.2],[-75.4,38.5],[-75.1,38.4],[-75,38],[-75.5,38],[-76,38.1],[-76.5,38.2],[-77,38.4],[-77.5,38.5],[-78,38.6],[-78.4,39],[-79,39.2],[-79.48,39.4]]]},
+{id:"MA",name:"Massachusetts",cap:"Boston",rings:[[[-73.5,42.05],[-73.4,42.5],[-73.25,42.75],[-71.3,42.7],[-71,42.9],[-70.8,42.6],[-70.6,42],[-70,41.9],[-69.95,41.65],[-70.5,41.5],[-71,41.5],[-71.4,41.4],[-71.8,41.4],[-71.8,42],[-73.5,42]]]},
+{id:"MI",name:"Michigan",cap:"Lansing",rings:[
+  [[-90.4,46.6],[-89,46.5],[-88,46.9],[-87,46.5],[-86,46.5],[-85,46.5],[-84.6,46.5],[-84.1,46.2],[-83.9,46],[-84.5,45.9],[-85,45.8],[-85.5,45.7],[-86,45.6],[-86.5,45.5],[-87,45.4],[-87.5,45.2],[-88,45.2],[-88.5,45.2],[-89,45.3],[-89.5,45.4],[-90,45.6],[-90.4,46]],
+  [[-86.5,45.8],[-85.5,45.8],[-84.7,45.8],[-83.9,45.9],[-83.4,45.3],[-83,44.5],[-83.3,43.6],[-83,43],[-82.5,42.9],[-83.1,42.3],[-83.4,41.8],[-84,41.7],[-84.8,41.76],[-85.5,41.8],[-86,42],[-86.2,42.5],[-86.2,43],[-86.5,43.5],[-86.4,44],[-86.5,44.5],[-86.3,45],[-86.5,45.5]]
+]},
+{id:"MN",name:"Minnesota",cap:"Saint Paul",rings:[[[-97.23,49],[-95.15,49],[-95.15,49.4],[-94.8,49.4],[-94.5,48.7],[-93.5,48.6],[-92.5,48.4],[-91.5,48.1],[-90.5,48.1],[-89.6,48],[-89.5,47.9],[-90.5,47.2],[-91.5,47],[-92.1,46.75],[-92.3,46.6],[-92.3,46],[-92.8,45.6],[-92.75,44.75],[-91.9,44],[-91.2,43.5],[-96.45,43.5],[-96.45,45.94],[-96.55,45.94],[-96.85,47],[-97,48]]]},
+{id:"MS",name:"Mississippi",cap:"Jackson",rings:[[[-90.3,35],[-88.2,35],[-88.1,34.9],[-88.4,33],[-88.4,30.3],[-89,30.2],[-89.6,30.2],[-89.7,31],[-91.6,31],[-91.5,31.3],[-91.2,32],[-91,33],[-90.6,34]]]},
+{id:"MO",name:"Missouri",cap:"Jefferson City",rings:[[[-95.77,40.58],[-91.7,40.6],[-91.4,39.9],[-90.7,38.9],[-90.25,38.4],[-89.9,37.9],[-89.5,37.3],[-89.15,36.97],[-89.7,36.5],[-94.62,36.5],[-94.62,39.1],[-94.9,39.5],[-95.3,40]]]},
+{id:"MT",name:"Montana",cap:"Helena",rings:[[[-116.05,49],[-104.05,49],[-104.05,45],[-111.05,45],[-111.05,44.5],[-111.5,44.5],[-112.3,44.9],[-113.2,45.5],[-114,46.2],[-114.8,46.9],[-115.6,47.6],[-116.05,48]]]},
+{id:"NE",name:"Nebraska",cap:"Lincoln",rings:[[[-104.05,43],[-98.5,43],[-97.9,42.85],[-96.45,42.48],[-96,41.5],[-95.85,40.7],[-95.3,40],[-102.05,40],[-102.05,41],[-104.05,41]]]},
+{id:"NV",name:"Nevada",cap:"Carson City",rings:[[[-120,42],[-114.04,42],[-114.04,37],[-114.6,36.2],[-114.63,35],[-120,39]]]},
+{id:"NH",name:"New Hampshire",cap:"Concord",rings:[[[-72.5,42.73],[-72.4,43],[-72.3,43.5],[-72,44],[-71.5,45],[-71,45.3],[-71,44.5],[-70.8,43.6],[-70.9,43],[-70.8,42.9],[-71,42.8]]]},
+{id:"NJ",name:"New Jersey",cap:"Trenton",rings:[[[-74.7,41.35],[-75.1,40.6],[-74.7,40.2],[-75.4,39.9],[-75.5,39.5],[-75,39.2],[-74.9,38.95],[-74.5,39.3],[-74,40],[-73.9,40.5],[-74,40.7]]]},
+{id:"NM",name:"New Mexico",cap:"Santa Fe",rings:[[[-109.05,37],[-103,37],[-103,36.5],[-103.04,32],[-106.5,32],[-106.6,31.8],[-108.2,31.78],[-108.2,31.33],[-109.05,31.33]]]},
+{id:"NY",name:"New York",cap:"Albany",rings:[[[-79.76,42.27],[-79,42.7],[-78.9,42.95],[-77.5,43.3],[-76.5,43.5],[-76.2,43.75],[-75.8,44.4],[-74.75,45],[-73.35,45],[-73.35,43.6],[-73.3,43],[-73.25,42.5],[-73.5,42.05],[-73.7,41],[-74,40.7],[-74.7,41.35],[-75.35,42],[-79.76,42]]]},
+{id:"NC",name:"North Carolina",cap:"Raleigh",rings:[[[-84.3,35],[-84,35.2],[-83.5,35.5],[-83,35.8],[-82.5,36],[-82,36.1],[-81.7,36.6],[-75.9,36.5],[-75.8,35.9],[-75.5,35.4],[-76.5,34.7],[-77.5,34.4],[-78.5,33.9],[-79.2,33.4],[-80,33.2],[-80.8,33],[-81.5,32.9],[-82,33],[-82.5,33.6],[-83.1,34.1],[-84,34.6]]]},
+{id:"ND",name:"North Dakota",cap:"Bismarck",rings:[[[-104.05,49],[-97.23,49],[-96.85,48],[-96.6,46.5],[-96.55,45.94],[-104.05,45.94]]]},
+{id:"OH",name:"Ohio",cap:"Columbus",rings:[[[-84.8,41.76],[-80.52,41.98],[-80.52,40],[-80.6,39.3],[-81,39],[-81.5,38.5],[-82,38.4],[-82.6,38.4],[-83.5,38.7],[-84.3,39.05],[-84.8,38.8]]]},
+{id:"OK",name:"Oklahoma",cap:"Oklahoma City",rings:[[[-103,37],[-94.62,37],[-94.48,36.5],[-94.43,33.6],[-95,33.9],[-96,33.8],[-97,33.9],[-98,34.1],[-99,34.4],[-100,34.56],[-100,36.5],[-103,36.5]]]},
+{id:"OR",name:"Oregon",cap:"Salem",rings:[[[-124.4,42],[-117.03,42],[-117.03,44],[-116.8,44.5],[-116.9,45.5],[-117.04,46],[-116.9,46],[-119,45.95],[-120.5,45.75],[-122,45.6],[-123.3,46.2],[-124.05,46.27],[-123.95,45.5],[-124,44.6],[-124.15,43.9],[-124.35,43.3],[-124.55,42.8]]]},
+{id:"PA",name:"Pennsylvania",cap:"Harrisburg",rings:[[[-80.52,42.27],[-79.76,42.27],[-79.76,42],[-75.35,42],[-74.7,41.4],[-75.1,40.6],[-74.7,40.2],[-75.4,39.9],[-75.8,39.72],[-79.48,39.72],[-80.52,39.72]]]},
+{id:"RI",name:"Rhode Island",cap:"Providence",rings:[[[-71.8,42],[-71.3,42],[-71.1,41.5],[-71.4,41.4],[-71.8,41.4]]]},
+{id:"SC",name:"South Carolina",cap:"Columbia",rings:[[[-83.1,35],[-82.3,34.4],[-81.7,33.6],[-81.3,32.8],[-81,32],[-80.5,32.2],[-80,32.5],[-79.5,32.8],[-79,33.2],[-78.6,33.9],[-79.2,34.3],[-79.8,34.6],[-80.5,34.9],[-81.3,35.1],[-82.2,35.2]]]},
+{id:"SD",name:"South Dakota",cap:"Pierre",rings:[[[-104.05,45.94],[-96.55,45.94],[-96.45,43.5],[-96.45,42.48],[-97.9,42.85],[-98.5,43],[-104.05,43]]]},
+{id:"TN",name:"Tennessee",cap:"Nashville",rings:[[[-90.3,35],[-89.5,36.5],[-88,36.5],[-86,36.6],[-83.7,36.6],[-81.65,36.6],[-81.65,36],[-82.5,35.5],[-83.5,35],[-85,35],[-88.2,35]]]},
+{id:"TX",name:"Texas",cap:"Austin",rings:[[[-103.04,36.5],[-100,36.5],[-100,34.56],[-99,34.4],[-98,34.1],[-97,33.9],[-96,33.8],[-95,33.9],[-94.04,33.55],[-93.8,32.5],[-93.7,31.5],[-93.8,30.5],[-93.9,29.7],[-94.7,29.3],[-95.5,28.8],[-96.5,28.4],[-97.2,27.8],[-97.4,27],[-97.15,26],[-97.5,25.9],[-98.2,26.05],[-99.1,26.4],[-99.5,27.5],[-100.3,28.3],[-100.9,29.3],[-101.4,29.8],[-102.3,29.9],[-102.8,29.4],[-103.2,29],[-103.8,29.3],[-104.5,29.6],[-104.9,30.3],[-105.4,30.8],[-106,31.4],[-106.6,31.8],[-106.5,32],[-103.04,32]]]},
+{id:"UT",name:"Utah",cap:"Salt Lake City",rings:[[[-114.04,42],[-111.05,42],[-111.05,41],[-109.05,41],[-109.05,37],[-114.04,37]]]},
+{id:"VT",name:"Vermont",cap:"Montpelier",rings:[[[-73.35,45],[-71.5,45],[-72,44],[-72.3,43.5],[-72.4,43],[-72.5,42.73],[-73.25,42.75],[-73.4,43.5]]]},
+{id:"VA",name:"Virginia",cap:"Richmond",rings:[[[-83.7,36.6],[-82,37.5],[-81.5,37.3],[-81,37.5],[-80.5,38],[-79.5,38.5],[-78.3,38.6],[-77.8,38.4],[-77,38.4],[-76.5,38.2],[-76,38],[-75.9,37.5],[-75.9,36.5]]]},
+{id:"WA",name:"Washington",cap:"Olympia",rings:[[[-124.73,48.4],[-124,48.8],[-122.75,48.99],[-117.03,49],[-117.03,46],[-116.9,46],[-119,45.95],[-120.5,45.75],[-122,45.6],[-123.3,46.2],[-124.05,46.27],[-124.2,47],[-124.4,47.5]]]},
+{id:"WV",name:"West Virginia",cap:"Charleston",rings:[[[-80.52,39.72],[-79.48,39.72],[-79,39.2],[-78.4,39],[-78,39.6],[-77.8,39.3],[-78,39],[-78.3,38.6],[-79,38.4],[-79.5,38.5],[-80,38.3],[-80.5,38],[-81,37.5],[-81.5,37.3],[-82,37.5],[-82,37.8],[-82.6,38.4],[-82,38.4],[-81.5,38.5],[-81,39],[-80.6,39.3]]]},
+{id:"WI",name:"Wisconsin",cap:"Madison",rings:[[[-92.9,46.7],[-90.4,46.6],[-89,46.5],[-88,46.2],[-87.6,45.4],[-87.6,45.1],[-87.8,44.9],[-87.5,44.5],[-87.5,43.5],[-87.8,42.5],[-90.64,42.5],[-91.2,43],[-91.2,43.5],[-91.5,44],[-92,44.4],[-92.8,44.6],[-92.8,45],[-92.7,45.5],[-92.7,46]]]},
+{id:"WY",name:"Wyoming",cap:"Cheyenne",rings:[[[-111.05,45],[-104.05,45],[-104.05,41],[-111.05,41]]]}
+];
+
+const TOTAL = STATES.length;
+const BY_ID = Object.fromEntries(STATES.map(s => [s.id, s]));
+
+/* ═══════════════════════════════════════════════════════════
+   2. ALBERS PROJECTION (north-up)
+   ═══════════════════════════════════════════════════════════ */
+const D2R = Math.PI / 180;
+function albers(lon, lat, lon0, lat0, sp1, sp2) {
+  const p1 = sp1 * D2R, p2 = sp2 * D2R, p0 = lat0 * D2R;
+  const n  = (Math.sin(p1) + Math.sin(p2)) / 2;
+  const C  = Math.cos(p1) ** 2 + 2 * n * Math.sin(p1);
+  const rho  = Math.sqrt(Math.max(0, C - 2 * n * Math.sin(lat * D2R))) / n;
+  const rho0 = Math.sqrt(Math.max(0, C - 2 * n * Math.sin(p0))) / n;
+  const th   = n * (lon - lon0) * D2R;
+  return [rho * Math.sin(th), rho0 - rho * Math.cos(th)];
+}
+function makeProjector(list, params, box) {
+  let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+  for (const st of list) for (const ring of st.rings) for (const [lon, lat] of ring) {
+    const [x, y] = albers(lon, lat, ...params);
+    if (x < minX) minX = x; if (x > maxX) maxX = x;
+    if (y < minY) minY = y; if (y > maxY) maxY = y;
+  }
+  const s  = Math.min(box.w / (maxX - minX), box.h / (maxY - minY));
+  const ox = box.x + (box.w - (maxX - minX) * s) / 2;
+  const oy = box.y + (box.h - (maxY - minY) * s) / 2;
+  return (lon, lat) => {
+    const [x, y] = albers(lon, lat, ...params);
+    return [ox + (x - minX) * s, oy + (maxY - y) * s];
+  };
+}
+
+const mainStates = STATES.filter(s => !s.inset);
+const akStates   = STATES.filter(s => s.inset === "ak");
+const hiStates   = STATES.filter(s => s.inset === "hi");
+const projMain = makeProjector(mainStates, [-96, 38, 29.5, 45.5], { x: 14, y: 12, w: 972, h: 566 });
+const projAK   = makeProjector(akStates,   [-152, 64, 55, 65],    { x: 16, y: 588, w: 132, h: 100 });
+const projHI   = makeProjector(hiStates,   [-157, 20.5, 18, 22],  { x: 168, y: 606, w: 138, h: 82 });
+const projFor = st => st.inset === "ak" ? projAK : st.inset === "hi" ? projHI : projMain;
+
+/* ═══════════════════════════════════════════════════════════
+   3. GEOMETRY HELPERS
+   ═══════════════════════════════════════════════════════════ */
+function ringCentroid(ring) {
+  let a = 0, cx = 0, cy = 0;
+  for (let i = 0; i < ring.length; i++) {
+    const [x1, y1] = ring[i], [x2, y2] = ring[(i + 1) % ring.length];
+    const f = x1 * y2 - x2 * y1;
+    a += f; cx += (x1 + x2) * f; cy += (y1 + y2) * f;
+  }
+  a *= 0.5;
+  if (Math.abs(a) < 1e-9) return [ring[0][0], ring[0][1]];
+  return [cx / (6 * a), cy / (6 * a)];
+}
+function distToSeg(p, a, b) {
+  const dx = b[0] - a[0], dy = b[1] - a[1];
+  const L2 = dx * dx + dy * dy;
+  let t = L2 ? ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / L2 : 0;
+  t = Math.max(0, Math.min(1, t));
+  return Math.hypot(p[0] - (a[0] + t * dx), p[1] - (a[1] + t * dy));
+}
+function inRing(p, ring) {
+  let inside = false;
+  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+    const xi = ring[i][0], yi = ring[i][1];
+    const xj = ring[j][0], yj = ring[j][1];
+    if (((yi > p[1]) !== (yj > p[1])) &&
+        (p[0] < (xj - xi) * (p[1] - yi) / (yj - yi) + xi)) inside = !inside;
+  }
+  return inside;
+}
+function labelPoint(rings, minX, minY, maxX, maxY) {
+  const N = 26;
+  let best = null, bestD = -1;
+  for (let i = 1; i < N; i++) for (let j = 1; j < N; j++) {
+    const x = minX + (maxX - minX) * i / N;
+    const y = minY + (maxY - minY) * j / N;
+    if (!rings.some(r => inRing([x, y], r))) continue;
+    let d = Infinity;
+    for (const r of rings) for (let k = 0; k < r.length; k++) {
+      const dd = distToSeg([x, y], r[k], r[(k + 1) % r.length]);
+      if (dd < d) d = dd;
+    }
+    if (d > bestD) { bestD = d; best = [x, y]; }
+  }
+  return { pt: best || ringCentroid(rings[0]), maxD: Math.max(bestD, 1) };
+}
+function projectedArea(st) {
+  const proj = projFor(st);
+  let total = 0;
+  for (const ring of st.rings) {
+    const pts = ring.map(([lon, lat]) => proj(lon, lat));
+    let a = 0;
+    for (let i = 0; i < pts.length; i++) {
+      const [x1, y1] = pts[i];
+      const [x2, y2] = pts[(i + 1) % pts.length];
+      a += x1 * y2 - x2 * y1;
+    }
+    total += Math.abs(a / 2);
+  }
+  return total;
+}
+
+/* ═══════════════════════════════════════════════════════════
+   4. DOM
+   ═══════════════════════════════════════════════════════════ */
+const SVGNS = "http://www.w3.org/2000/svg";
+const $ = id => document.getElementById(id);
+
+const mapSvg     = $("map");
+const viewport   = $("viewport");
+const stateLayer = $("stateLayer");
+const hitLayer   = $("hitLayer");
+
+const scoreEl    = $("score");
+const streakEl   = $("streak");
+const comboEl    = $("combo");
+const foundEl    = $("found");
+const livesEl    = $("lives");
+const hintsEl    = $("hints");
+const promptName = $("promptName");
+const promptLbl  = $("promptLabel");
+const timerFill  = $("timerfill");
+const infoBar    = $("infoBar");
+const startBtn   = $("startBtn");
+const studyBtn   = $("studyBtn");
+const settingsBtn= $("settingsBtn");
+const statsBtn   = $("statsBtn");
+const donateBtn  = $("donateBtn");
+const footerDonate = $("footerDonate");
+const overlay    = $("overlay");
+const ovBtn      = $("ovBtn");
+
+/* ═══════════════════════════════════════════════════════════
+   5. STORAGE
+   ═══════════════════════════════════════════════════════════ */
+const SETTINGS_KEY = "usmap_settings_v4";
+const STATS_KEY    = "usmap_stats_v4";
+
+const DEFAULT_SETTINGS = {
+  difficulty: "medium",
+  mode: "state",
+  showAbbr: true,
+  sound: true,
+  hints: true,
+};
+const DEFAULT_STATS = {
+  gamesPlayed: 0, bestScore: 0, bestStreak: 0,
+  totalCorrect: 0, totalAttempts: 0, totalTime: 0, stateCorrect: {},
+};
+const DIFFICULTY = {
+  easy:   { timeLimit: 20, lives: 7, hints: 5 },
+  medium: { timeLimit: 15, lives: 5, hints: 3 },
+  hard:   { timeLimit: 10, lives: 3, hints: 1 },
+};
+
+function loadSettings() {
+  try { const raw = localStorage.getItem(SETTINGS_KEY); return raw ? { ...DEFAULT_SETTINGS, ...JSON.parse(raw) } : { ...DEFAULT_SETTINGS }; }
+  catch { return { ...DEFAULT_SETTINGS }; }
+}
+function saveSettings(s) { try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(s)); } catch {} }
+function loadStats() {
+  try { const raw = localStorage.getItem(STATS_KEY); const p = raw ? JSON.parse(raw) : {}; return { ...DEFAULT_STATS, ...p, stateCorrect: p.stateCorrect || {} }; }
+  catch { return { ...DEFAULT_STATS, stateCorrect: {} }; }
+}
+function saveStats(s) { try { localStorage.setItem(STATS_KEY, JSON.stringify(s)); } catch {} }
+
+let SETTINGS = loadSettings();
+
+/* ═══════════════════════════════════════════════════════════
+   6. GAME STATE
+   ═══════════════════════════════════════════════════════════ */
+const G = {
+  order: [], idx: 0,
+  score: 0, streak: 0, maxStreak: 0,
+  lives: 5, hintsLeft: 0,
+  correct: 0, attempts: 0,
+  active: false, locked: false,
+  study: false,
+  timeLimit: 15, deadline: 0,
+  tick: null, pausedRemaining: null,
+  foundSet: new Set(), skippedSet: new Set(),
+  dimmed: [],
+  gameStartTime: 0, recorded: false,
+  mode: "state", currentMode: "state",
+};
+
+/* ═══════════════════════════════════════════════════════════
+   7. BUILD MAP — small states rendered last / on top
+   ═══════════════════════════════════════════════════════════ */
+const groups = {};
+const hitCircles = {};
+
+function buildMap() {
+  const renderOrder = STATES
+    .map(st => ({ st, area: projectedArea(st) }))
+    .sort((a, b) => b.area - a.area)
+    .map(o => o.st);
+
+  for (const st of renderOrder) {
+    const proj  = projFor(st);
+    const rings = st.rings.map(r => r.map(([lon, lat]) => proj(lon, lat)));
+
+    let d = "";
+    for (const ring of rings) {
+      d += "M" + ring.map(p => p[0].toFixed(1) + "," + p[1].toFixed(1)).join("L") + "Z";
+    }
+
+    let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+    for (const ring of rings) for (const [x, y] of ring) {
+      if (x < minX) minX = x; if (x > maxX) maxX = x;
+      if (y < minY) minY = y; if (y > maxY) maxY = y;
+    }
+
+    const { pt, maxD } = labelPoint(rings, minX, minY, maxX, maxY);
+    let [lx, ly] = pt;
+
+    const small = maxD < 11;
+    const w = maxX - minX, h = maxY - minY;
+    const tiny = (w < 16 || h < 16) && !st.inset;
+
+    if (maxD < 5 && !st.inset) {
+      const dx = lx - 500, dy = ly - 295;
+      const L = Math.hypot(dx, dy) || 1;
+      lx += dx / L * 9;
+      ly += dy / L * 9;
+    }
+
+    const g = document.createElementNS(SVGNS, "g");
+    g.setAttribute("class", "state" + (small ? " small" : "") + (tiny ? " tiny" : ""));
+    g.dataset.id = st.id;
+
+    const path = document.createElementNS(SVGNS, "path");
+    path.setAttribute("d", d);
+    g.appendChild(path);
+
+    const fsAbbr = small
+      ? 7.4
+      : Math.max(5.5, Math.min(11, w / (st.id.length * 0.78)));
+
+    const abbr = document.createElementNS(SVGNS, "text");
+    abbr.setAttribute("class", "state-label abbr");
+    abbr.setAttribute("x", lx.toFixed(1));
+    abbr.setAttribute("y", ly.toFixed(1));
+    abbr.setAttribute("font-size", fsAbbr.toFixed(1));
+    abbr.textContent = st.id;
+    g.appendChild(abbr);
+
+    const fsName = Math.min(w / (st.name.length * 0.58), maxD * 1.15, 11);
+    if (fsName >= 5.2) {
+      const nameT = document.createElementNS(SVGNS, "text");
+      nameT.setAttribute("class", "state-label fullname");
+      nameT.setAttribute("x", lx.toFixed(1));
+      nameT.setAttribute("y", ly.toFixed(1));
+      nameT.setAttribute("font-size", fsName.toFixed(1));
+      nameT.textContent = st.name;
+      g.appendChild(nameT);
+      g.classList.add("has-fullname");
+    }
+
+    g.addEventListener("click", () => onStateClick(st.id));
+    stateLayer.appendChild(g);
+    groups[st.id] = g;
+
+    if (small) {
+      const hit = document.createElementNS(SVGNS, "circle");
+      hit.setAttribute("cx", lx.toFixed(1));
+      hit.setAttribute("cy", ly.toFixed(1));
+      hit.setAttribute("r", "14");
+      hit.setAttribute("class", "hit-circle");
+      hit.addEventListener("click", e => { e.stopPropagation(); onStateClick(st.id); });
+      hit.addEventListener("mouseenter", () => {
+        if (!groups[st.id].classList.contains("found") &&
+            !groups[st.id].classList.contains("skipped") &&
+            !groups[st.id].classList.contains("dim"))
+          groups[st.id].classList.add("hit-hover");
+      });
+      hit.addEventListener("mouseleave", () => groups[st.id].classList.remove("hit-hover"));
+      hitLayer.appendChild(hit);
+      hitCircles[st.id] = hit;
+    }
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════
+   8. ZOOM + PAN
+   ═══════════════════════════════════════════════════════════ */
+const view = { tx: 0, ty: 0, scale: 1 };
+const MIN_SCALE = 1, MAX_SCALE = 8;
+
+function applyView() {
+  viewport.setAttribute("transform", `translate(${view.tx} ${view.ty}) scale(${view.scale})`);
+}
+function clampView() {
+  const s = view.scale, pad = 140;
+  const minTx = 1000 * (1 - s) - pad, maxTx = pad;
+  const minTy = 700  * (1 - s) - pad, maxTy = pad;
+  view.tx = Math.max(minTx, Math.min(maxTx, view.tx));
+  view.ty = Math.max(minTy, Math.min(maxTy, view.ty));
+}
+function toViewBox(clientX, clientY) {
+  const pt = mapSvg.createSVGPoint();
+  pt.x = clientX; pt.y = clientY;
+  return pt.matrixTransform(mapSvg.getScreenCTM().inverse());
+}
+function zoomAt(vbX, vbY, factor) {
+  const s0 = view.scale, tx0 = view.tx, ty0 = view.ty;
+  const lx = (vbX - tx0) / s0;
+  const ly = (vbY - ty0) / s0;
+  const s1 = Math.max(MIN_SCALE, Math.min(MAX_SCALE, s0 * factor));
+  view.tx = vbX - s1 * lx;
+  view.ty = vbY - s1 * ly;
+  view.scale = s1;
+  clampView(); applyView();
+}
+function resetView() { view.tx = 0; view.ty = 0; view.scale = 1; applyView(); }
+
+mapSvg.addEventListener("wheel", e => {
+  e.preventDefault();
+  const vb = toViewBox(e.clientX, e.clientY);
+  zoomAt(vb.x, vb.y, e.deltaY < 0 ? 1.18 : 1 / 1.18);
+}, { passive: false });
+
+const pointers = new Map();
+let drag = null, pinchState = null, suppressClick = false;
+
+mapSvg.addEventListener("pointerdown", e => {
+  mapSvg.setPointerCapture(e.pointerId);
+  pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  suppressClick = false;
+
+  if (pointers.size === 2) {
+    const pts = [...pointers.values()];
+    const startMidX = (pts[0].x + pts[1].x) / 2;
+    const startMidY = (pts[0].y + pts[1].y) / 2;
+    const startVb = toViewBox(startMidX, startMidY);
+    pinchState = {
+      startDist: Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y),
+      startScale: view.scale,
+      startLx: (startVb.x - view.tx) / view.scale,
+      startLy: (startVb.y - view.ty) / view.scale,
+    };
+    drag = null;
+    return;
+  }
+  if (pointers.size === 1) {
+    const vb = toViewBox(e.clientX, e.clientY);
+    drag = { startVb: vb, startTx: view.tx, startTy: view.ty, startClient: { x: e.clientX, y: e.clientY }, moved: false };
+  }
+});
+
+mapSvg.addEventListener("pointermove", e => {
+  if (!pointers.has(e.pointerId)) return;
+  pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+  if (pointers.size === 2 && pinchState) {
+    const pts = [...pointers.values()];
+    const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+    const midX = (pts[0].x + pts[1].x) / 2;
+    const midY = (pts[0].y + pts[1].y) / 2;
+    const factor = dist / pinchState.startDist;
+    const newScale = Math.max(MIN_SCALE, Math.min(MAX_SCALE, pinchState.startScale * factor));
+    const midVb = toViewBox(midX, midY);
+    view.scale = newScale;
+    view.tx = midVb.x - newScale * pinchState.startLx;
+    view.ty = midVb.y - newScale * pinchState.startLy;
+    clampView(); applyView();
+    suppressClick = true;
+    return;
+  }
+
+  if (drag) {
+    const dx = e.clientX - drag.startClient.x;
+    const dy = e.clientY - drag.startClient.y;
+    if (!drag.moved && Math.hypot(dx, dy) < 5) return;
+    drag.moved = true;
+    suppressClick = true;
+    const inv = mapSvg.getScreenCTM().inverse();
+    view.tx = drag.startTx + dx * inv.a;
+    view.ty = drag.startTy + dy * inv.d;
+    clampView(); applyView();
+  }
+});
+
+function endPointer(e) {
+  pointers.delete(e.pointerId);
+  if (pointers.size < 2) pinchState = null;
+  if (pointers.size === 0) drag = null;
+}
+mapSvg.addEventListener("pointerup", endPointer);
+mapSvg.addEventListener("pointercancel", endPointer);
+
+$("zoomIn").addEventListener("click", () => zoomAt(500, 350, 1.4));
+$("zoomOut").addEventListener("click", () => zoomAt(500, 350, 1 / 1.4));
+$("zoomReset").addEventListener("click", resetView);
+
+document.addEventListener("keydown", e => {
+  if (e.target.tagName === "INPUT") return;
+  if (e.key === "+" || e.key === "=") { zoomAt(500, 350, 1.25); e.preventDefault(); }
+  if (e.key === "-" || e.key === "_") { zoomAt(500, 350, 1 / 1.25); e.preventDefault(); }
+  if (e.key === "0") { resetView(); e.preventDefault(); }
+  if (e.key === "Escape") {
+    $("settingsOverlay").classList.add("hidden");
+    $("statsOverlay").classList.add("hidden");
+    $("donateOverlay").classList.add("hidden");
+    overlay.classList.add("hidden");
+  }
+});
+
+/* ═══════════════════════════════════════════════════════════
+   9. UI HELPERS
+   ═══════════════════════════════════════════════════════════ */
+function bump(el, cls) {
+  el.classList.remove("bump", "hurt");
+  void el.offsetWidth;
+  el.classList.add(cls);
+  setTimeout(() => el.classList.remove(cls), 280);
+}
+function getMultiplier(streak) {
+  if (streak >= 10) return 3;
+  if (streak >= 5) return 2;
+  if (streak >= 3) return 1.5;
+  return 1;
+}
+function multClass(m) {
+  if (m >= 3) return "c4";
+  if (m === 2) return "c3";
+  if (m === 1.5) return "c2";
+  return "c1";
+}
+
+function updateHUD() {
+  scoreEl.textContent  = G.score;
+  streakEl.textContent = G.streak;
+  foundEl.textContent  = G.correct + "/" + TOTAL;
+  livesEl.textContent  = G.lives > 0 ? "♥".repeat(G.lives) : "—";
+  hintsEl.textContent  = G.hintsLeft;
+
+  const m = getMultiplier(G.streak);
+  comboEl.textContent = "×" + (m === 1.5 ? "1.5" : m);
+  comboEl.className = "val " + multClass(m);
+
+  const canHint = G.active && !G.locked && !G.study && G.hintsLeft > 0 && SETTINGS.hints;
+  $("hint5050").disabled = !canHint;
+  $("hintSkip").disabled = !canHint;
+  $("hintReveal").disabled = !canHint;
+}
+
+function setPrompt(text) {
+  promptName.textContent = text;
+  promptName.classList.remove("pop");
+  void promptName.offsetWidth;
+  promptName.classList.add("pop");
+}
+function setInfo(html, mood) {
+  infoBar.innerHTML = html;
+  infoBar.classList.remove("good", "bad");
+  if (mood) infoBar.classList.add(mood);
+}
+
+let actx = null;
+function beep(freq, dur, type = "sine", vol = 0.07) {
+  if (!SETTINGS.sound) return;
+  try {
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    if (actx.state === "suspended") actx.resume();
+    const o = actx.createOscillator();
+    const g = actx.createGain();
+    o.type = type;
+    o.frequency.setValueAtTime(freq, actx.currentTime);
+    g.gain.setValueAtTime(vol, actx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.0001, actx.currentTime + dur);
+    o.connect(g).connect(actx.destination);
+    o.start(); o.stop(actx.currentTime + dur);
+  } catch (err) {}
+}
+const sfxCorrect = () => { beep(880, .09); setTimeout(() => beep(1320, .14), 85); };
+const sfxWrong   = () => { beep(180, .22, "sawtooth", .06); setTimeout(() => beep(120, .26, "sawtooth", .05), 90); };
+const sfxWin     = () => [523, 659, 784, 1047].forEach((f, i) => setTimeout(() => beep(f, .22, "triangle", .07), i * 130));
+const sfxLose    = () => [440, 349, 262].forEach((f, i) => setTimeout(() => beep(f, .3, "triangle", .06), i * 170));
+
+function floatText(txt, el, color) {
+  const r = el.getBoundingClientRect();
+  const d = document.createElement("div");
+  d.className = "floater";
+  d.textContent = txt;
+  if (color) d.style.color = color;
+  d.style.left = (r.left + r.width / 2) + "px";
+  d.style.top  = (r.top + r.height / 2) + "px";
+  document.body.appendChild(d);
+  setTimeout(() => d.remove(), 980);
+}
+
+/* ═══════════════════════════════════════════════════════════
+   10. GAME FLOW
+   ═══════════════════════════════════════════════════════════ */
+function shuffle(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+function recordGameStats() {
+  if (G.recorded) return;
+  G.recorded = true;
+  const stats = loadStats();
+  stats.gamesPlayed++;
+  stats.totalTime += Math.round((Date.now() - G.gameStartTime) / 1000);
+  if (G.score > stats.bestScore) { stats.bestScore = G.score; G.newBestScore = true; }
+  if (G.maxStreak > stats.bestStreak) { stats.bestStreak = G.maxStreak; G.newBestStreak = true; }
+  saveStats(stats);
+}
+
+function startGame() {
+  if (G.active) recordGameStats();
+  clearInterval(G.tick);
+
+  const diff = DIFFICULTY[SETTINGS.difficulty] || DIFFICULTY.medium;
+  G.order    = shuffle(STATES.map(s => s.id));
+  G.idx      = 0;
+  G.score    = 0;
+  G.streak   = 0;
+  G.maxStreak = 0;
+  G.lives    = diff.lives;
+  G.hintsLeft = SETTINGS.hints ? diff.hints : 0;
+  G.correct  = 0;
+  G.attempts = 0;
+  G.active   = true;
+  G.locked   = false;
+  G.timeLimit = diff.timeLimit;
+  G.foundSet = new Set();
+  G.skippedSet = new Set();
+  G.dimmed = [];
+  G.mode = SETTINGS.mode;
+  G.gameStartTime = Date.now();
+  G.recorded = false;
+  G.newBestScore = false;
+  G.newBestStreak = false;
+
+  for (const st of STATES) {
+    groups[st.id].classList.remove("found", "wrong", "correct", "hint", "reveal", "dim", "skipped", "hit-hover");
+    if (hitCircles[st.id]) hitCircles[st.id].classList.remove("dim");
+  }
+
+  updateHUD();
+  hideOverlay();
+  startBtn.textContent = "Restart";
+  setInfo("Click the state that matches the prompt above. Small states like Delaware sit on top and are easy to click.", null);
+  nextQuestion();
+}
+
+function currentPrompt() {
+  const id = G.order[G.idx];
+  const st = BY_ID[id];
+  const mode = G.mode === "mixed" ? (Math.random() < 0.5 ? "state" : "capital") : G.mode;
+  G.currentMode = mode;
+  if (mode === "capital") {
+    promptLbl.textContent = "Which state has this capital?";
+    setPrompt(st.cap);
+  } else {
+    promptLbl.textContent = "Find the state";
+    setPrompt(st.name);
+  }
+}
+
+function nextQuestion() {
+  if (!G.active) return;
+  if (G.idx >= G.order.length) { endGame(G.correct === TOTAL); return; }
+
+  if (G.dimmed.length) {
+    for (const id of G.dimmed) {
+      groups[id].classList.remove("dim");
+      if (hitCircles[id]) hitCircles[id].classList.remove("dim");
+    }
+    G.dimmed = [];
+  }
+
+  G.locked = false;
+  currentPrompt();
+
+  G.deadline = performance.now() + G.timeLimit * 1000;
+  clearInterval(G.tick);
+  G.tick = setInterval(updateTimer, 60);
+  updateTimer();
+  updateHUD();
+}
+
+function updateTimer() {
+  const left = Math.max(0, G.deadline - performance.now());
+  const pct  = (left / (G.timeLimit * 1000)) * 100;
+  timerFill.style.width = pct + "%";
+  timerFill.style.background = pct < 30 ? "var(--red)" : "var(--ink)";
+  if (left <= 0 && !G.locked) { clearInterval(G.tick); timeUp(); }
+}
+
+function timeUp() {
+  if (!G.active) return;
+  G.locked = true;
+  G.lives--;
+  G.streak = 0;
+  G.attempts++;
+
+  const target = G.order[G.idx];
+  groups[target].classList.add("hint", "reveal");
+  beep(220, .3, "sine", .05);
+  bump(livesEl, "hurt");
+  updateHUD();
+
+  const st = BY_ID[target];
+  setInfo(`Time's up — <b>${st.name}</b>, capital <b>${st.cap}</b>`, "bad");
+
+  const stats = loadStats();
+  stats.totalAttempts++;
+  saveStats(stats);
+
+  setTimeout(() => {
+    groups[target].classList.remove("hint", "reveal");
+    if (G.lives <= 0) { endGame(false); return; }
+    G.idx++;
+    nextQuestion();
+  }, 1300);
+}
+
+function onStateClick(id) {
+  if (suppressClick) { suppressClick = false; return; }
+  const st = BY_ID[id];
+
+  if (G.study) {
+    setInfo(`<b>${st.name}</b> · ${st.id} · capital <b>${st.cap}</b>`, null);
+    groups[id].classList.add("hint");
+    setTimeout(() => groups[id].classList.remove("hint"), 700);
+    return;
+  }
+
+  if (!G.active || G.locked) return;
+  if (G.foundSet.has(id) || G.skippedSet.has(id)) return;
+  if (groups[id].classList.contains("dim")) return;
+
+  const target = G.order[G.idx];
+  if (id === target) correctAnswer(id);
+  else               wrongAnswer(id, target);
+}
+
+function correctAnswer(id) {
+  G.locked = true;
+  clearInterval(G.tick);
+
+  const st = BY_ID[id];
+  const secondsLeft = Math.max(0, (G.deadline - performance.now()) / 1000);
+  const timeBonus   = Math.round(secondsLeft * 5);
+
+  G.streak++;
+  G.maxStreak = Math.max(G.maxStreak, G.streak);
+  G.correct++;
+  G.attempts++;
+  G.foundSet.add(id);
+
+  const mult = getMultiplier(G.streak);
+  const gain = Math.round((100 + (G.streak - 1) * 10 + timeBonus) * mult);
+  G.score += gain;
+
+  groups[id].classList.add("found", "correct");
+  sfxCorrect();
+  floatText("+" + gain, groups[id]);
+  bump(scoreEl, "bump");
+  updateHUD();
+
+  const stats = loadStats();
+  stats.totalCorrect++;
+  stats.totalAttempts++;
+  stats.stateCorrect[id] = (stats.stateCorrect[id] || 0) + 1;
+  saveStats(stats);
+
+  setInfo(`Correct — <b>${st.name}</b> (${st.id}), capital <b>${st.cap}</b>${mult > 1 ? ` · combo ×${mult === 1.5 ? "1.5" : mult}` : ""}`, "good");
+
+  setTimeout(() => {
+    groups[id].classList.remove("correct");
+    G.idx++;
+    nextQuestion();
+  }, 700);
+}
+
+function wrongAnswer(id, target) {
+  G.locked = true;
+  clearInterval(G.tick);
+
+  G.lives--;
+  G.streak = 0;
+  G.attempts++;
+
+  groups[id].classList.add("wrong");
+  groups[target].classList.add("hint", "reveal");
+
+  sfxWrong();
+  floatText("-1", groups[id], "var(--red)");
+  bump(livesEl, "hurt");
+  updateHUD();
+
+  const st = BY_ID[target];
+  setInfo(`That was <b>${BY_ID[id].name}</b>. The answer is <b>${st.name}</b>, capital <b>${st.cap}</b>`, "bad");
+
+  const stats = loadStats();
+  stats.totalAttempts++;
+  saveStats(stats);
+
+  setTimeout(() => {
+    groups[id].classList.remove("wrong");
+    groups[target].classList.remove("hint", "reveal");
+    if (G.lives <= 0) { endGame(false); return; }
+    G.idx++;
+    nextQuestion();
+  }, 1300);
+}
+
+/* ═══════════════════════════════════════════════════════════
+   11. END GAME
+   ═══════════════════════════════════════════════════════════ */
+function endGame(won) {
+  G.active = false;
+  G.locked = true;
+  clearInterval(G.tick);
+  timerFill.style.width = "0%";
+  recordGameStats();
+
+  const accuracy = G.attempts ? Math.round((G.correct / G.attempts) * 100) : 0;
+
+  let emoji, title, sub;
+  if (won) {
+    emoji = "🏆"; title = "Map master";
+    sub = `You named all 50 states with ${G.lives} ${G.lives === 1 ? "life" : "lives"} left.`;
+  } else if (G.lives <= 0) {
+    emoji = "💥"; title = "Out of lives";
+    sub = `You found ${G.correct} of ${TOTAL} states. Try again.`;
+  } else {
+    emoji = "📋"; title = "All states done";
+    sub = `You got ${G.correct} of ${TOTAL} states correct.`;
+  }
+
+  $("ovEmoji").textContent = emoji;
+  $("ovTitle").textContent = title;
+  $("ovSub").textContent = sub;
+  $("ovScore").textContent = G.score;
+  $("ovFound").textContent = G.correct + "/" + TOTAL;
+  $("ovAcc").textContent = accuracy + "%";
+
+  let bestHTML = "";
+  if (G.newBestScore) bestHTML += '<span class="new-best">New best score</span> ';
+  if (G.newBestStreak) bestHTML += '<span class="new-best">New best streak</span>';
+  $("ovBest").innerHTML = bestHTML;
+
+  promptLbl.textContent = "Game over";
+  setPrompt(won ? "Perfect run" : "Try again");
+  setInfo(won ? "Flawless — you know the US map." : "Press Play Again to give it another shot.", null);
+
+  overlay.classList.remove("hidden");
+  updateHUD();
+
+  if (won) { sfxWin(); confettiBurst(240); }
+  else     { sfxLose(); }
+}
+
+function hideOverlay() { overlay.classList.add("hidden"); }
+
+/* ═══════════════════════════════════════════════════════════
+   12. HINTS
+   ═══════════════════════════════════════════════════════════ */
+function useHint5050() {
+  if (!G.active || G.locked || G.hintsLeft <= 0 || G.study || !SETTINGS.hints) return;
+  G.hintsLeft--;
+  updateHUD();
+
+  const correctId = G.order[G.idx];
+  const pool = STATES.map(s => s.id).filter(id =>
+    id !== correctId && !G.foundSet.has(id) && !G.skippedSet.has(id)
+  );
+  shuffle(pool);
+  const dims = pool.slice(0, Math.min(10, pool.length));
+  for (const id of dims) {
+    groups[id].classList.add("dim");
+    if (hitCircles[id]) hitCircles[id].classList.add("dim");
+  }
+  G.dimmed = dims;
+  setInfo(`50/50 used — ${dims.length} states dimmed.`, null);
+}
+
+function useHintSkip() {
+  if (!G.active || G.locked || G.hintsLeft <= 0 || G.study || !SETTINGS.hints) return;
+  G.hintsLeft--;
+  G.locked = true;
+  clearInterval(G.tick);
+
+  const id = G.order[G.idx];
+  G.skippedSet.add(id);
+  G.streak = 0;
+  G.attempts++;
+  groups[id].classList.add("skipped");
+  updateHUD();
+
+  const stats = loadStats();
+  stats.totalAttempts++;
+  saveStats(stats);
+
+  setInfo("Skipped — that state has been passed.", null);
+
+  setTimeout(() => { G.idx++; nextQuestion(); }, 700);
+}
+
+function useHintReveal() {
+  if (!G.active || G.locked || G.hintsLeft <= 0 || G.study || !SETTINGS.hints) return;
+  G.hintsLeft--;
+  updateHUD();
+
+  const id = G.order[G.idx];
+  groups[id].classList.add("hint");
+  setTimeout(() => groups[id].classList.remove("hint"), 2000);
+  setInfo("Reveal used — the correct state is flashing on the map.", null);
+}
+
+$("hint5050").addEventListener("click", useHint5050);
+$("hintSkip").addEventListener("click", useHintSkip);
+$("hintReveal").addEventListener("click", useHintReveal);
+
+/* ═══════════════════════════════════════════════════════════
+   13. STUDY MODE
+   ═══════════════════════════════════════════════════════════ */
+function toggleStudy() {
+  G.study = !G.study;
+  studyBtn.textContent = "Study Mode: " + (G.study ? "On" : "Off");
+  studyBtn.classList.toggle("active", G.study);
+  mapSvg.classList.toggle("study", G.study);
+
+  if (G.study) {
+    clearInterval(G.tick);
+    timerFill.style.width = "0%";
+    promptLbl.textContent = "Study mode";
+    setPrompt("Explore the map");
+    setInfo("Click any state to learn its name, abbreviation and capital. Scroll or pinch to zoom.", null);
+  } else {
+    if (G.active) {
+      promptLbl.textContent = G.currentMode === "capital" ? "Which state has this capital?" : "Find the state";
+      setPrompt(G.currentMode === "capital" ? BY_ID[G.order[G.idx]].cap : BY_ID[G.order[G.idx]].name);
+      G.deadline = performance.now() + G.timeLimit * 1000;
+      clearInterval(G.tick);
+      G.tick = setInterval(updateTimer, 60);
+    } else {
+      promptLbl.textContent = "Get ready";
+      setPrompt("Press Start Game");
+      setInfo("Click any state to see its name and capital.", null);
+    }
+  }
+  updateHUD();
+}
+
+/* ═══════════════════════════════════════════════════════════
+   14. SETTINGS UI
+   ═══════════════════════════════════════════════════════════ */
+function refreshSettingsUI() {
+  document.querySelectorAll("#difficultyGroup button").forEach(b => {
+    b.classList.toggle("active", b.dataset.val === SETTINGS.difficulty);
+  });
+  document.querySelectorAll("#modeGroup button").forEach(b => {
+    b.classList.toggle("active", b.dataset.val === SETTINGS.mode);
+  });
+  $("setShowAbbr").checked = SETTINGS.showAbbr;
+  $("setSound").checked = SETTINGS.sound;
+  $("setHints").checked = SETTINGS.hints;
+}
+
+document.querySelectorAll("#difficultyGroup button").forEach(b => {
+  b.addEventListener("click", () => {
+    SETTINGS.difficulty = b.dataset.val;
+    saveSettings(SETTINGS);
+    refreshSettingsUI();
+  });
+});
+document.querySelectorAll("#modeGroup button").forEach(b => {
+  b.addEventListener("click", () => {
+    SETTINGS.mode = b.dataset.val;
+    saveSettings(SETTINGS);
+    refreshSettingsUI();
+  });
+});
+$("setShowAbbr").addEventListener("change", e => {
+  SETTINGS.showAbbr = e.target.checked;
+  saveSettings(SETTINGS);
+  applyShowAbbr();
+});
+$("setSound").addEventListener("change", e => {
+  SETTINGS.sound = e.target.checked;
+  saveSettings(SETTINGS);
+  if (SETTINGS.sound) beep(660, .08, "sine", .05);
+});
+$("setHints").addEventListener("change", e => {
+  SETTINGS.hints = e.target.checked;
+  saveSettings(SETTINGS);
+  updateHUD();
+});
+
+function applyShowAbbr() {
+  for (const st of STATES) {
+    const abbr = groups[st.id].querySelector(".abbr");
+    if (!abbr) continue;
+    abbr.style.display = SETTINGS.showAbbr ? "" : "none";
+  }
+}
+
+settingsBtn.addEventListener("click", () => {
+  pauseTimer();
+  refreshSettingsUI();
+  $("settingsOverlay").classList.remove("hidden");
+});
+$("closeSettings").addEventListener("click", () => {
+  $("settingsOverlay").classList.add("hidden");
+  resumeTimer();
+});
+$("settingsOverlay").addEventListener("click", e => {
+  if (e.target === $("settingsOverlay")) {
+    $("settingsOverlay").classList.add("hidden");
+    resumeTimer();
+  }
+});
+
+function pauseTimer() {
+  if (!G.active || G.locked) return;
+  G.pausedRemaining = Math.max(0, G.deadline - performance.now());
+  clearInterval(G.tick);
+}
+function resumeTimer() {
+  if (!G.active || G.locked) return;
+  if (G.pausedRemaining != null) {
+    G.deadline = performance.now() + G.pausedRemaining;
+    G.pausedRemaining = null;
+  }
+  G.tick = setInterval(updateTimer, 60);
+}
+
+/* ═══════════════════════════════════════════════════════════
+   15. STATS UI
+   ═══════════════════════════════════════════════════════════ */
+function refreshStatsUI() {
+  const s = loadStats();
+  $("stGames").textContent = s.gamesPlayed;
+  $("stBest").textContent = s.bestScore;
+  $("stStreak").textContent = s.bestStreak;
+  $("stCorrect").textContent = s.totalCorrect;
+  $("stAttempts").textContent = s.totalAttempts;
+  $("stAcc").textContent = s.totalAttempts ? Math.round(s.totalCorrect / s.totalAttempts * 100) + "%" : "0%";
+
+  const mastered = Object.values(s.stateCorrect).filter(v => v >= 3).length;
+  $("stMastered").textContent = mastered + "/" + TOTAL;
+
+  const mins = Math.floor(s.totalTime / 60);
+  const secs = s.totalTime % 60;
+  $("stTime").textContent = mins > 0 ? `${mins}m ${secs}s` : `${secs}s`;
+}
+
+statsBtn.addEventListener("click", () => {
+  pauseTimer();
+  refreshStatsUI();
+  $("statsOverlay").classList.remove("hidden");
+});
+$("closeStats").addEventListener("click", () => {
+  $("statsOverlay").classList.add("hidden");
+  resumeTimer();
+});
+$("statsOverlay").addEventListener("click", e => {
+  if (e.target === $("statsOverlay")) {
+    $("statsOverlay").classList.add("hidden");
+    resumeTimer();
+  }
+});
+
+function resetAllStats() {
+  if (!confirm("Reset all stats? This cannot be undone.")) return;
+  saveStats({ ...DEFAULT_STATS, stateCorrect: {} });
+  refreshStatsUI();
+  setInfo("Stats have been reset.", null);
+}
+$("resetStatsBtn").addEventListener("click", resetAllStats);
+$("resetStatsBtn2").addEventListener("click", resetAllStats);
+
+/* ═══════════════════════════════════════════════════════════
+   16. DONATION
+   ═══════════════════════════════════════════════════════════ */
+donateBtn.addEventListener("click", () => {
+  pauseTimer();
+  $("donateOverlay").classList.remove("hidden");
+});
+footerDonate.addEventListener("click", () => {
+  pauseTimer();
+  $("donateOverlay").classList.remove("hidden");
+});
+$("closeDonate").addEventListener("click", () => {
+  $("donateOverlay").classList.add("hidden");
+  resumeTimer();
+});
+$("donateOverlay").addEventListener("click", e => {
+  if (e.target === $("donateOverlay")) {
+    $("donateOverlay").classList.add("hidden");
+    resumeTimer();
+  }
+});
+
+/* ═══════════════════════════════════════════════════════════
+   17. CONFETTI
+   ═══════════════════════════════════════════════════════════ */
+const fxCanvas = $("fx");
+const fxCtx = fxCanvas.getContext("2d");
+let particles = [];
+let fxRunning = false;
+
+function sizeFx() {
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  fxCanvas.width = Math.floor(innerWidth * dpr);
+  fxCanvas.height = Math.floor(innerHeight * dpr);
+  fxCanvas.style.width = innerWidth + "px";
+  fxCanvas.style.height = innerHeight + "px";
+  fxCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+addEventListener("resize", sizeFx);
+sizeFx();
+
+function confettiBurst(n) {
+  const colors = ["#1a1a1a", "#4d7c5c", "#a8873f", "#d8c8a8", "#a84747", "#8b7a5a", "#e0d5be", "#2d2d2d"];
+  for (let i = 0; i < n; i++) {
+    particles.push({
+      x: innerWidth / 2 + (Math.random() - 0.5) * 300,
+      y: innerHeight * 0.35,
+      vx: (Math.random() - 0.5) * 14,
+      vy: -Math.random() * 14 - 3,
+      g: 0.26 + Math.random() * 0.14,
+      w: 5 + Math.random() * 8,
+      h: 6 + Math.random() * 10,
+      rot: Math.random() * Math.PI * 2,
+      vr: (Math.random() - 0.5) * 0.36,
+      color: colors[(Math.random() * colors.length) | 0],
+      life: 1,
+    });
+  }
+  if (!fxRunning) { fxRunning = true; requestAnimationFrame(drawFx); }
+}
+
+function drawFx() {
+  fxCtx.clearRect(0, 0, innerWidth, innerHeight);
+  for (let i = particles.length - 1; i >= 0; i--) {
+    const p = particles[i];
+    p.vy += p.g; p.vx *= 0.995; p.x += p.vx; p.y += p.vy;
+    p.rot += p.vr; p.life -= 0.0045;
+    if (p.y > innerHeight + 60 || p.life <= 0) { particles.splice(i, 1); continue; }
+    fxCtx.save();
+    fxCtx.globalAlpha = Math.max(0, Math.min(1, p.life));
+    fxCtx.translate(p.x, p.y); fxCtx.rotate(p.rot);
+    fxCtx.fillStyle = p.color;
+    fxCtx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+    fxCtx.restore();
+  }
+  if (particles.length > 0) requestAnimationFrame(drawFx);
+  else { fxRunning = false; fxCtx.clearRect(0, 0, innerWidth, innerHeight); }
+}
+
+/* ═══════════════════════════════════════════════════════════
+   18. INIT
+   ═══════════════════════════════════════════════════════════ */
+startBtn.addEventListener("click", startGame);
+ovBtn.addEventListener("click", startGame);
+studyBtn.addEventListener("click", toggleStudy);
+overlay.addEventListener("click", e => { if (e.target === overlay) hideOverlay(); });
+
+buildMap();
+applyShowAbbr();
+refreshSettingsUI();
+updateHUD();
+timerFill.style.width = "0%";
+
+})();
+</script>
+</body>
+</html>
